@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Sivakasi Crackers - Chit Invoice</title>
+<style>
+:root{
+  --paper:#fff; --ground:#f4f2ef; --ink:#1f1b19; --muted:#6d655f; --rule:#e4dfd9;
+  --crimson:#b3261e; --saffron:#fff1d6; --ok:#1b7a3d; --ok-bg:#e1f3e7; --bad:#b3261e; --bad-bg:#fde8e6;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Tamil","Nirmala UI",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--ground);color:var(--ink);font:14px/1.5 var(--font);padding:20px 16px 48px}
+h1,h2,h3,h4{margin:0}
+.page-head{max-width:1280px;margin:0 auto 16px}
+.page-head h1{font-size:22px}
+.page-head p{margin:2px 0 0;color:var(--muted)}
+.app{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:980px){.app{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- form side ---------- */
+.panel{background:var(--paper);border:1px solid var(--rule);border-radius:10px;padding:16px;margin-bottom:14px}
+.panel h3{font-size:15px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.panel h3 small{font-weight:500;font-size:12px;color:var(--muted)}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:10px;min-width:0}
+.field:last-child{margin-bottom:0}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:420px){.row2{grid-template-columns:1fr}}
+label.lbl{font-size:12px;font-weight:600;color:var(--muted)}
+input[type=text],input[type=tel],input[type=search],input[type=month],input[type=date],select,textarea{
+  width:100%;min-width:0;font:inherit;color:var(--ink);background:#fff;border:1px solid #cfc8c0;border-radius:6px;padding:8px 10px;min-height:38px}
+textarea{resize:vertical;min-height:60px}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--crimson);outline-offset:1px}
+.hint{font-size:12px;color:var(--muted)}
+.btn{font:600 13px var(--font);border-radius:6px;border:1px solid #cfc8c0;background:#fff;color:var(--ink);padding:8px 14px;min-height:38px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--crimson);border-color:var(--crimson);color:#fff}
+.btn.primary:hover{background:#951e17}
+.btn.green{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.danger{color:var(--bad);border-color:#e3b3af}
+.btn.small{min-height:30px;padding:4px 10px;font-size:12px}
+.btn:disabled{opacity:.55;cursor:wait}
+.inline{display:flex;gap:8px}
+.inline > input,.inline > select{flex:1}
+.mini{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chip{border:1px solid #cfc8c0;background:#fff;border-radius:999px;padding:4px 12px;font:600 12px var(--font);cursor:pointer;color:var(--ink)}
+.chip:hover{border-color:var(--crimson)}
+.chip.on{background:var(--crimson);border-color:var(--crimson);color:#fff}
+.grpbox{border:1px solid var(--rule);background:#fbfaf8;border-radius:8px;padding:12px;margin-top:6px}
+.grpbox h4{font-size:14px;margin-bottom:8px}
+.members{list-style:none;margin:0 0 10px;padding:0}
+.members li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--rule)}
+.members li:last-child{border-bottom:0}
+.members .nm{cursor:pointer;font-weight:600}
+.members .nm:hover{color:var(--crimson)}
+.members button{border:0;background:none;color:var(--bad);font-size:18px;line-height:1;cursor:pointer;padding:0 6px}
+
+.clist{max-height:300px;overflow:auto;margin-top:10px;border:1px solid var(--rule);border-radius:8px}
+.citem{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--rule);background:#fff;padding:9px 12px;cursor:pointer;font:inherit;color:inherit}
+.citem:last-child{border-bottom:0}
+.citem:hover{background:#faf6f1}
+.citem.on{background:var(--saffron)}
+.citem b{display:block}
+.citem span{font-size:12px;color:var(--muted)}
+.empty{padding:14px;color:var(--muted);font-size:13px;text-align:center}
+
+.inst{display:grid;grid-template-columns:96px minmax(0,1fr) minmax(0,1fr) 58px;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--rule)}
+.inst:first-child{border-top:0}
+.inst .m{font-weight:600;font-size:13px}
+.inst input{min-height:34px;padding:5px 8px;font-size:13px}
+.inst.bonus{grid-template-columns:96px 1fr;color:var(--ok);font-weight:600;font-size:13px}
+@media (max-width:480px){.inst{grid-template-columns:80px minmax(0,1fr) minmax(0,1fr)}.inst .btn{grid-column:2 / -1}}
+
+/* ---------- preview side ---------- */
+.side{min-width:0;position:sticky;top:12px}
+@media (max-width:980px){.side{position:static}}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.stage{background:#e9e5e0;border:1px solid var(--rule);border-radius:10px;padding:12px;overflow:hidden}
+.stage-inner{position:relative}
+#scaler{width:794px;transform-origin:top left}
+
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;font-weight:600;font-size:13px;max-width:92vw;z-index:20}
+</style>
+
+<!-- invoice styles: kept separate so the PNG export can copy them -->
+<style id="invCss">
+#invoice{width:794px;background:#fff;color:#1f1b19;font:13px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Tamil","Nirmala UI",Arial,sans-serif;padding:34px 38px 28px;border:3px solid #b3261e}
+#invoice *{box-sizing:border-box}
+#invoice [hidden]{display:none!important}
+#invoice .pre{white-space:pre-line}
+#invoice .head{display:flex;justify-content:space-between;gap:24px;padding-bottom:16px;border-bottom:2px solid #b3261e}
+#invoice .left{width:50%}
+#invoice .right{width:46%}
+#invoice .logo{display:block;max-width:90px;max-height:90px;object-fit:contain;margin-bottom:8px}
+#invoice .shop{font-size:24px;font-weight:700;color:#b3261e;line-height:1.15;margin-bottom:4px}
+#invoice .left p{margin:2px 0;font-size:13px}
+#invoice h4{margin:0 0 8px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#b3261e}
+#invoice .kv{display:grid;grid-template-columns:100px 1fr;gap:4px 8px;margin:0;font-size:13px}
+#invoice .kv dt{color:#6d655f}
+#invoice .kv dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+#invoice h2{margin:16px 0 10px;text-align:center;font-size:20px;letter-spacing:.08em}
+#invoice .strip{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+#invoice .strip div{border:1px solid #e4dfd9;border-radius:6px;padding:7px 10px}
+#invoice .strip small{display:block;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#6d655f;font-weight:600}
+#invoice .strip b{font-size:15px}
+#invoice table{width:100%;border-collapse:collapse;font-size:13px}
+#invoice th{background:#fff1d6;padding:7px 10px;border:1px solid #d9d2ca;font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;text-align:center}
+#invoice td{padding:6px 10px;border:1px solid #d9d2ca;text-align:center}
+#invoice td.l{text-align:left}
+#invoice .pill{display:inline-block;min-width:68px;padding:2px 10px;border-radius:999px;font-weight:700;font-size:11px;letter-spacing:.05em}
+#invoice .pill.paid{background:#e1f3e7;color:#1b7a3d}
+#invoice .pill.unpaid{background:#fde8e6;color:#b3261e}
+#invoice .pill.bonus{background:#fff1d6;color:#8a5a00}
+#invoice tr.bonusrow td{background:#fffaf0}
+#invoice .prog{display:flex;align-items:center;gap:10px;margin-top:12px}
+#invoice .cells{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;flex:1}
+#invoice .cells i{height:9px;border-radius:2px;background:#e4dfd9}
+#invoice .cells i.on{background:#1b7a3d}
+#invoice .cells i.bn{background:#e0a21a}
+#invoice .prog span{font-size:12px;color:#6d655f;white-space:nowrap}
+#invoice .sum{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+#invoice .sum div{border:1px solid #e4dfd9;border-radius:6px;padding:9px 14px}
+#invoice .sum small{display:block;color:#6d655f;font-size:11px;text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+#invoice .sum b{font-size:19px}
+#invoice .sum .ok b{color:#1b7a3d}
+#invoice .sum .due b{color:#b3261e}
+#invoice .note{margin:12px 0 0;font-size:12px;color:#6d655f}
+#invoice .foot{text-align:center;margin-top:18px;padding-top:10px;border-top:1px solid #999;font-size:13px;font-style:italic}
+</style>
+
+<style>
+@page{size:A4;margin:8mm}
+@media print{
+  html,body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{background:#fff;padding:0}
+  .page-head,.form,.actions,.toast{display:none!important}
+  .app{display:block}
+  .side{position:static}
+  .stage{border:0;padding:0;background:none;overflow:visible}
+  .stage-inner{width:auto!important;height:auto!important}
+  #scaler{transform:none!important;width:auto}
+  #invoice{zoom:.87;page-break-inside:avoid;break-inside:avoid}
+}
+</style>
+</head>
+<body>
+
+<div class="page-head">
+  <h1>The Sivakasi Crackers &middot; Chit Invoice</h1>
+  <p>Add groups and customers, mark payments by choosing the date, then download the invoice as an image or PDF.</p>
+</div>
+
+<div class="app">
+  <!-- ================= FORM SIDE ================= -->
+  <div class="form">
+
+    <details class="panel" open>
+      <summary style="cursor:pointer;font-weight:700">Shop details &amp; backup</summary>
+      <div style="margin-top:12px">
+        <div class="field"><label class="lbl" for="shopName">Shop name</label><input type="text" id="shopName" placeholder="Shop name"></div>
+        <div class="field"><label class="lbl" for="shopAddr">Address</label><textarea id="shopAddr" placeholder="Shop address"></textarea></div>
+        <div class="field"><label class="lbl" for="shopPhone">Phone</label><input type="tel" id="shopPhone" placeholder="Shop phone"></div>
+        <div class="field"><label class="lbl" for="logoFile">Logo</label><input type="file" id="logoFile" accept="image/*">
+          <div class="mini"><button class="btn small" type="button" id="logoClear">Remove logo</button></div></div>
+        <div class="hint">Data is saved only in this browser. Use backup to keep a copy or move to another device.</div>
+        <div class="mini">
+          <button class="btn small" type="button" id="bkExport">Export backup</button>
+          <label class="btn small" style="display:inline-flex;align-items:center">Import backup<input type="file" id="bkImport" accept=".json,application/json" hidden></label>
+        </div>
+      </div>
+    </details>
+
+    <div class="panel">
+      <h3>Groups <small>chit groups &amp; members</small></h3>
+      <div class="inline">
+        <input type="text" id="groupName" placeholder="New group name (e.g. Group A)">
+        <button class="btn primary" type="button" id="groupAdd">Add</button>
+      </div>
+      <div class="chips" id="groupChips"></div>
+      <div class="grpbox" id="grpBox" hidden>
+        <h4 id="grpTitle"></h4>
+        <ul class="members" id="grpMembers"></ul>
+        <div class="inline">
+          <select id="grpAddSel"></select>
+          <button class="btn" type="button" id="grpAddBtn">Add member</button>
+        </div>
+        <div class="mini"><button class="btn small danger" type="button" id="grpDel">Delete this group</button></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>Customers <small id="custCount"></small></h3>
+      <div class="inline">
+        <input type="search" id="search" placeholder="Search name / phone / refer">
+        <button class="btn primary" type="button" id="custNew">+ New</button>
+      </div>
+      <div class="clist" id="custList"></div>
+    </div>
+
+    <div class="panel" id="custPanel" hidden>
+      <h3>Customer details <button class="btn small danger" type="button" id="custDel">Delete</button></h3>
+      <div class="field"><label class="lbl" for="cName">Customer name</label><input type="text" id="cName"></div>
+      <div class="row2">
+        <div class="field"><label class="lbl" for="cPhone">Phone number</label><input type="tel" id="cPhone"></div>
+        <div class="field"><label class="lbl" for="cRefer">Refer by</label><input type="text" id="cRefer"></div>
+      </div>
+      <div class="field"><label class="lbl" for="cAddr">Address</label><textarea id="cAddr"></textarea></div>
+      <div class="row2">
+        <div class="field"><label class="lbl" for="cGroup">Group</label><select id="cGroup"></select></div>
+        <div class="field"><label class="lbl" for="cAmount">Scheme amount (&#8377; / month)</label><select id="cAmount"></select></div>
+      </div>
+      <div class="field"><label class="lbl" for="cStart">First month</label><input type="month" id="cStart"></div>
+      <div class="hint">10 months scheme. Pay for 9 months only, the last month is a bonus.</div>
+    </div>
+
+    <div class="panel" id="payPanel" hidden>
+      <h3>Payments <small id="paidLbl"></small></h3>
+      <div class="hint" style="margin-bottom:8px">Choose the paid date. Status becomes Paid and an invoice number is created automatically.</div>
+      <div id="insts"></div>
+    </div>
+
+  </div>
+
+  <!-- ================= PREVIEW SIDE ================= -->
+  <div class="side">
+    <div class="actions">
+      <button class="btn green" type="button" id="dlPng">Download Image (PNG)</button>
+      <button class="btn primary" type="button" id="printBtn">Print / Save as PDF</button>
+    </div>
+    <div class="stage" id="stage">
+      <div class="stage-inner" id="stageInner">
+        <div id="scaler">
+
+          <div id="invoice">
+            <div class="head">
+              <div class="left">
+                <img class="logo" id="vLogo" alt="" hidden>
+                <div class="shop" id="vShop"></div>
+                <p class="pre" id="vShopAddr"></p>
+                <p><b id="vShopPhone"></b></p>
+              </div>
+              <div class="right">
+                <h4>Customer Details</h4>
+                <dl class="kv">
+                  <dt>Customer Name</dt><dd id="vName"></dd>
+                  <dt>Refer by</dt><dd id="vRefer"></dd>
+                  <dt>Address</dt><dd class="pre" id="vAddr"></dd>
+                  <dt>Phone Number</dt><dd id="vPhone"></dd>
+                </dl>
+              </div>
+            </div>
+
+            <h2>CHIT SCHEME INVOICE</h2>
+
+            <div class="strip">
+              <div><small>Scheme amount</small><b id="vAmt"></b></div>
+              <div><small>Period</small><b id="vPeriod" style="font-size:13px"></b></div>
+              <div><small>Group</small><b id="vGroup" style="font-size:13px"></b></div>
+              <div><small>Date</small><b id="vDate" style="font-size:13px"></b></div>
+            </div>
+
+            <table>
+              <thead><tr><th style="width:46px">No.</th><th>Month</th><th>Status</th><th>Paid on</th><th>Invoice No</th></tr></thead>
+              <tbody id="vRows"></tbody>
+            </table>
+
+            <div class="prog"><div class="cells" id="vCells"></div><span id="vProg"></span></div>
+
+            <div class="sum">
+              <div><small>Scheme value (10 months)</small><b id="sTotal"></b></div>
+              <div class="ok"><small>Paid</small><b id="sPaid"></b></div>
+              <div class="due"><small>Balance to pay</small><b id="sDue"></b></div>
+            </div>
+
+            <p class="note" id="vNote"></p>
+            <div class="foot">This is a Computer generated bill</div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+(function(){
+  var KEY = 'sivakasiChit.v2';
+  var PAYS = 9;                                   // months to pay; 10th month is bonus
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function pad(n, w){ return String(n).padStart(w || 2, '0'); }
+  function inr(n){ return '₹ ' + Number(n).toLocaleString('en-IN'); }
+  function todayISO(){ var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function thisMonth(){ return todayISO().slice(0, 7); }
+  function dmy(iso){ return iso ? iso.split('-').reverse().join('-') : '—'; }
+  function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function monthLabel(start, i){
+    var p = (start || thisMonth()).split('-');
+    return new Date(+p[0], +p[1] - 1 + i, 1).toLocaleString('en-IN', { month: 'short', year: 'numeric' });
+  }
+  function toast(msg){
+    var t = $('toast'); t.textContent = msg; t.hidden = false;
+    clearTimeout(toast.t); toast.t = setTimeout(function(){ t.hidden = true; }, 3200);
+  }
+
+  /* ---------- data ---------- */
+  function defaults(){
+    return { shop: { name: '', addr: '', phone: '', logo: '' },
+             groups: [], customers: [], sel: '', group: 'all', counter: 0 };
+  }
+  function load(){
+    var df = defaults();
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) { var d = JSON.parse(raw); for (var k in df) if (!(k in d)) d[k] = df[k]; return d; }
+    } catch (e) {}
+    return df;
+  }
+  var db = load();
+  function save(){
+    try { localStorage.setItem(KEY, JSON.stringify(db)); }
+    catch (e) { toast('Could not save in this browser. Use a smaller logo and take a backup.'); }
+  }
+  function cur(){
+    for (var i = 0; i < db.customers.length; i++) if (db.customers[i].id === db.sel) return db.customers[i];
+    return null;
+  }
+  function groupById(id){
+    for (var i = 0; i < db.groups.length; i++) if (db.groups[i].id === id) return db.groups[i];
+    return null;
+  }
+  function newCustomer(){
+    var pay = []; for (var i = 0; i < PAYS; i++) pay.push({ d: '', inv: '' });
+    return { id: uid(), name: '', phone: '', refer: '', addr: '', group: db.group !== 'all' ? db.group : '', amount: 500, start: thisMonth(), pay: pay };
+  }
+  function nextInv(){ db.counter = (db.counter || 0) + 1; return 'SC-' + pad(db.counter, 4); }
+  function paidCount(c){ var n = 0; c.pay.forEach(function(p){ if (p.d) n++; }); return n; }
+
+  /* ---------- static selects ---------- */
+  (function(){
+    var s = $('cAmount'), h = '';
+    for (var a = 200; a <= 5000; a += 100) h += '<option value="' + a + '">' + a + '</option>';
+    s.innerHTML = h;
+  })();
+
+  /* ---------- renderers ---------- */
+  function renderGroups(){
+    var h = '<button type="button" class="chip' + (db.group === 'all' ? ' on' : '') + '" data-g="all">All (' + db.customers.length + ')</button>';
+    db.groups.forEach(function(g){
+      var n = db.customers.filter(function(c){ return c.group === g.id; }).length;
+      h += '<button type="button" class="chip' + (db.group === g.id ? ' on' : '') + '" data-g="' + g.id + '">' + esc(g.name) + ' (' + n + ')</button>';
+    });
+    $('groupChips').innerHTML = h;
+
+    var g = db.group === 'all' ? null : groupById(db.group);
+    $('grpBox').hidden = !g;
+    if (!g) return;
+    $('grpTitle').textContent = g.name + ' – members';
+    var mem = db.customers.filter(function(c){ return c.group === g.id; });
+    $('grpMembers').innerHTML = mem.length ? mem.map(function(c){
+      return '<li><span class="nm" data-pick="' + c.id + '">' + esc(c.name || 'Unnamed') + '</span>' +
+             '<span><span class="hint">' + paidCount(c) + '/' + PAYS + ' paid</span><button type="button" title="Remove from group" data-rm="' + c.id + '">&times;</button></span></li>';
+    }).join('') : '<li class="hint">No members yet. Add from the list below.</li>';
+    var others = db.customers.filter(function(c){ return c.group !== g.id; });
+    $('grpAddSel').innerHTML = others.length ? others.map(function(c){
+      return '<option value="' + c.id + '">' + esc((c.name || 'Unnamed') + (c.phone ? ' - ' + c.phone : '')) + '</option>';
+    }).join('') : '<option value="">No other customers</option>';
+  }
+
+  function renderList(){
+    var q = $('search').value.trim().toLowerCase();
+    var list = db.customers.filter(function(c){
+      if (db.group !== 'all' && c.group !== db.group) return false;
+      return !q || (c.name + ' ' + c.phone + ' ' + c.refer).toLowerCase().indexOf(q) > -1;
+    });
+    $('custCount').textContent = list.length + ' shown';
+    $('custList').innerHTML = list.length ? list.map(function(c){
+      var g = groupById(c.group);
+      return '<button type="button" class="citem' + (c.id === db.sel ? ' on' : '') + '" data-pick="' + c.id + '"><b>' + esc(c.name || 'Unnamed') + '</b>' +
+             '<span>' + esc([c.phone, g ? g.name : '', inr(c.amount) + '/month', paidCount(c) + '/' + PAYS + ' paid'].filter(Boolean).join(' · ')) + '</span></button>';
+    }).join('') : '<div class="empty">No customers. Click "+ New" to add one.</div>';
+  }
+
+  function renderForm(){
+    var c = cur();
+    $('custPanel').hidden = !c; $('payPanel').hidden = !c;
+    if (!c) return;
+    $('cName').value = c.name; $('cPhone').value = c.phone; $('cRefer').value = c.refer; $('cAddr').value = c.addr;
+    $('cAmount').value = c.amount; $('cStart').value = c.start;
+    fillGroupSelect(c);
+  }
+  function fillGroupSelect(c){
+    $('cGroup').innerHTML = '<option value="">— No group —</option>' + db.groups.map(function(g){
+      return '<option value="' + g.id + '">' + esc(g.name) + '</option>';
+    }).join('');
+    $('cGroup').value = c.group || '';
+  }
+
+  function renderPays(){
+    var c = cur(); if (!c) return;
+    var h = '';
+    for (var i = 0; i < PAYS; i++) {
+      var p = c.pay[i];
+      h += '<div class="inst"><div class="m">' + (i + 1) + '. ' + esc(monthLabel(c.start, i)) + '</div>' +
+           '<input type="date" data-d="' + i + '" value="' + esc(p.d) + '" aria-label="Paid date month ' + (i + 1) + '">' +
+           '<input type="text" data-inv="' + i + '" value="' + esc(p.inv) + '" placeholder="Invoice no" aria-label="Invoice number month ' + (i + 1) + '">' +
+           '<button type="button" class="btn small" data-today="' + i + '">Today</button></div>';
+    }
+    h += '<div class="inst bonus"><div>10. ' + esc(monthLabel(c.start, PAYS)) + '</div><div>BONUS &ndash; no payment</div></div>';
+    $('insts').innerHTML = h;
+    $('paidLbl').textContent = paidCount(c) + ' of ' + PAYS + ' paid';
+  }
+
+  function renderInvoice(){
+    var c = cur() || { name: '', phone: '', refer: '', addr: '', group: '', amount: 500, start: thisMonth(), pay: [] };
+    var s = db.shop;
+    $('vShop').textContent = s.name; $('vShopAddr').textContent = s.addr; $('vShopPhone').textContent = s.phone ? '☎ ' + s.phone : '';
+    var lg = $('vLogo');
+    if (s.logo) { lg.src = s.logo; lg.hidden = false; } else { lg.removeAttribute('src'); lg.hidden = true; }
+
+    $('vName').textContent = c.name || '—'; $('vRefer').textContent = c.refer || '—';
+    $('vAddr').textContent = c.addr || '—'; $('vPhone').textContent = c.phone || '—';
+
+    var g = groupById(c.group);
+    $('vAmt').textContent = inr(c.amount) + ' / month';
+    $('vPeriod').textContent = monthLabel(c.start, 0) + ' to ' + monthLabel(c.start, PAYS);
+    $('vGroup').textContent = g ? g.name : '—';
+    $('vDate').textContent = dmy(todayISO());
+
+    var rows = '', cells = '', paid = 0;
+    for (var i = 0; i < PAYS; i++) {
+      var p = c.pay[i] || { d: '', inv: '' };
+      var isPaid = !!p.d; if (isPaid) paid++;
+      rows += '<tr><td>' + (i + 1) + '</td><td class="l">' + esc(monthLabel(c.start, i)) + '</td>' +
+              '<td><span class="pill ' + (isPaid ? 'paid' : 'unpaid') + '">' + (isPaid ? 'PAID' : 'UNPAID') + '</span></td>' +
+              '<td>' + (isPaid ? esc(dmy(p.d)) : '—') + '</td><td>' + (isPaid && p.inv ? esc(p.inv) : '—') + '</td></tr>';
+      cells += '<i class="' + (isPaid ? 'on' : '') + '"></i>';
+    }
+    rows += '<tr class="bonusrow"><td>10</td><td class="l">' + esc(monthLabel(c.start, PAYS)) + '</td><td><span class="pill bonus">BONUS</span></td><td colspan="2">Free &ndash; no payment</td></tr>';
+    cells += '<i class="' + (paid === PAYS ? 'bn' : '') + '"></i>';
+    $('vRows').innerHTML = rows; $('vCells').innerHTML = cells;
+    $('vProg').textContent = paid + ' of ' + PAYS + ' paid';
+
+    $('sTotal').textContent = inr(c.amount * 10);
+    $('sPaid').textContent = inr(c.amount * paid);
+    $('sDue').textContent = inr(c.amount * (PAYS - paid));
+    $('vNote').textContent = paid === PAYS
+      ? 'All 9 payments completed. The 10th month is our bonus.'
+      : 'Scheme: 10 months. Pay for 9 months only, the last month is a bonus.';
+    fit();
+  }
+
+  function fit(){
+    var stage = $('stage'), inner = $('stageInner'), sc = $('scaler');
+    var k = Math.min(1, (stage.clientWidth - 24) / 794);
+    if (!(k > 0)) k = 1;
+    sc.style.transform = 'scale(' + k + ')';
+    inner.style.height = Math.ceil(sc.offsetHeight * k) + 'px';
+    inner.style.width = Math.ceil(794 * k) + 'px';
+  }
+  window.addEventListener('resize', fit);
+
+  function refresh(){ renderGroups(); renderList(); renderPays(); renderInvoice(); }
+  function full(){ renderForm(); refresh(); }
+
+  /* ---------- shop fields ---------- */
+  $('shopName').value = db.shop.name; $('shopAddr').value = db.shop.addr; $('shopPhone').value = db.shop.phone;
+  ['shopName:name', 'shopAddr:addr', 'shopPhone:phone'].forEach(function(x){
+    var p = x.split(':');
+    $(p[0]).addEventListener('input', function(){ db.shop[p[1]] = this.value; save(); renderInvoice(); });
+  });
+  $('logoFile').addEventListener('change', function(e){
+    var f = e.target.files && e.target.files[0]; if (!f) return;
+    var r = new FileReader();
+    r.onload = function(){ db.shop.logo = String(r.result); save(); renderInvoice(); };
+    r.readAsDataURL(f);
+  });
+  $('logoClear').addEventListener('click', function(){ db.shop.logo = ''; $('logoFile').value = ''; save(); renderInvoice(); });
+
+  /* ---------- groups ---------- */
+  function addGroup(){
+    var n = $('groupName').value.trim();
+    if (!n) { toast('Enter a group name.'); return; }
+    var g = { id: uid(), name: n };
+    db.groups.push(g); db.group = g.id; $('groupName').value = '';
+    save(); full();
+  }
+  $('groupAdd').addEventListener('click', addGroup);
+  $('groupName').addEventListener('keydown', function(e){ if (e.key === 'Enter') addGroup(); });
+  $('groupChips').addEventListener('click', function(e){
+    var b = e.target.closest('[data-g]'); if (!b) return;
+    db.group = b.getAttribute('data-g'); save(); renderGroups(); renderList();
+  });
+  $('grpAddBtn').addEventListener('click', function(){
+    var id = $('grpAddSel').value; if (!id) return;
+    db.customers.forEach(function(c){ if (c.id === id) c.group = db.group; });
+    save(); full();
+  });
+  $('grpMembers').addEventListener('click', function(e){
+    var rm = e.target.closest('[data-rm]'), pk = e.target.closest('[data-pick]');
+    if (rm) { db.customers.forEach(function(c){ if (c.id === rm.getAttribute('data-rm')) c.group = ''; }); save(); full(); }
+    else if (pk) { db.sel = pk.getAttribute('data-pick'); save(); full(); }
+  });
+  $('grpDel').addEventListener('click', function(){
+    var g = groupById(db.group); if (!g) return;
+    if (!confirm('Delete group "' + g.name + '"? Customers will stay, only the group is removed.')) return;
+    db.customers.forEach(function(c){ if (c.group === g.id) c.group = ''; });
+    db.groups = db.groups.filter(function(x){ return x.id !== g.id; });
+    db.group = 'all'; save(); full();
+  });
+
+  /* ---------- customers ---------- */
+  $('search').addEventListener('input', renderList);
+  $('custNew').addEventListener('click', function(){
+    var c = newCustomer(); db.customers.push(c); db.sel = c.id; save(); full();
+    $('cName').focus();
+  });
+  $('custList').addEventListener('click', function(e){
+    var b = e.target.closest('[data-pick]'); if (!b) return;
+    db.sel = b.getAttribute('data-pick'); save(); full();
+  });
+  $('custDel').addEventListener('click', function(){
+    var c = cur(); if (!c) return;
+    if (!confirm('Delete customer "' + (c.name || 'Unnamed') + '" and all their payments?')) return;
+    db.customers = db.customers.filter(function(x){ return x.id !== c.id; });
+    db.sel = ''; save(); full();
+  });
+  [['cName', 'name'], ['cPhone', 'phone'], ['cRefer', 'refer'], ['cAddr', 'addr']].forEach(function(x){
+    $(x[0]).addEventListener('input', function(){
+      var c = cur(); if (!c) return;
+      c[x[1]] = this.value; save(); renderList(); renderInvoice();
+    });
+  });
+  $('cGroup').addEventListener('change', function(){ var c = cur(); if (!c) return; c.group = this.value; save(); refresh(); });
+  $('cAmount').addEventListener('change', function(){ var c = cur(); if (!c) return; c.amount = +this.value; save(); refresh(); });
+  $('cStart').addEventListener('change', function(){ var c = cur(); if (!c || !this.value) return; c.start = this.value; save(); refresh(); });
+
+  /* ---------- payments ---------- */
+  function setDate(i, v){
+    var c = cur(); if (!c) return;
+    var p = c.pay[i];
+    p.d = v;
+    if (v && !p.inv) p.inv = nextInv();       // paid -> invoice number
+    if (!v) p.inv = '';                       // date cleared -> unpaid
+    save(); refresh();
+  }
+  $('insts').addEventListener('change', function(e){
+    var t = e.target; if (t.hasAttribute('data-d')) setDate(+t.getAttribute('data-d'), t.value);
+  });
+  $('insts').addEventListener('input', function(e){
+    var t = e.target, c = cur();
+    if (c && t.hasAttribute('data-inv')) { c.pay[+t.getAttribute('data-inv')].inv = t.value; save(); renderInvoice(); }
+  });
+  $('insts').addEventListener('click', function(e){
+    var b = e.target.closest('[data-today]'); if (b) setDate(+b.getAttribute('data-today'), todayISO());
+  });
+
+  /* ---------- download image / print ---------- */
+  function fileBase(){
+    var c = cur();
+    return (((c && c.name) || 'chit') + '-invoice').replace(/[^\w\-஀-௿]+/g, '_').replace(/^_+|_+$/g, '') || 'chit-invoice';
+  }
+  $('dlPng').addEventListener('click', function(){
+    var src = $('invoice'), clone = src.cloneNode(true);
+    var W = 794, H = src.offsetHeight;
+    var css = $('invCss').textContent.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '"><foreignObject width="100%" height="100%">' +
+              '<div xmlns="http://www.w3.org/1999/xhtml"><style>' + css + '</style>' + new XMLSerializer().serializeToString(clone) + '</div></foreignObject></svg>';
+    var img = new Image();
+    function fail(){ toast('Image download failed in this browser. Use Print / Save as PDF or take a screenshot.'); }
+    img.onload = function(){
+      var k = 2, cv = document.createElement('canvas'); cv.width = W * k; cv.height = H * k;
+      var ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.scale(k, k); ctx.drawImage(img, 0, 0);
+      try {
+        cv.toBlob(function(b){
+          if (!b) return fail();
+          var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = fileBase() + '.png';
+          document.body.appendChild(a); a.click(); a.remove(); toast('Image downloaded.');
+        }, 'image/png');
+      } catch (err) { fail(); }
+    };
+    img.onerror = fail;
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  });
+  $('printBtn').addEventListener('click', function(){ window.print(); });
+
+  /* ---------- backup ---------- */
+  $('bkExport').addEventListener('click', function(){
+    var b = new Blob([JSON.stringify(db)], { type: 'application/json' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'chit-backup-' + todayISO() + '.json';
+    document.body.appendChild(a); a.click(); a.remove();
+  });
+  $('bkImport').addEventListener('change', function(e){
+    var f = e.target.files && e.target.files[0]; if (!f) return;
+    var r = new FileReader();
+    r.onload = function(){
+      try {
+        var d = JSON.parse(r.result);
+        if (!d || !Array.isArray(d.customers) || !Array.isArray(d.groups)) throw new Error('bad');
+        if (!confirm('Replace current data with this backup?')) return;
+        var df = defaults(); for (var k in df) if (!(k in d)) d[k] = df[k];
+        db = d; save();
+        $('shopName').value = db.shop.name; $('shopAddr').value = db.shop.addr; $('shopPhone').value = db.shop.phone;
+        full(); toast('Backup restored.');
+      } catch (err) { toast('That file is not a valid backup.'); }
+    };
+    r.readAsText(f); e.target.value = '';
+  });
+
+  full();
+  window.addEventListener('load', fit);
+})();
+</script>
+</body>
+</html>
